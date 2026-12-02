@@ -1,72 +1,21 @@
 import { useState } from "react";
-import { useParams, useNavigate, Link } from "react-router-dom";
+import { useParams, Link } from "react-router-dom";
 import {
   MapPin, BedDouble, Maximize2, CheckCircle2, Calendar,
   MessageSquare, Heart, ArrowLeft, Building, Home
 } from "lucide-react";
-import PropertyCard from "../components/PropertyCard";
+import { initialProperties } from "../data/mockData";
 
-export default function PropertyDetail({
-  properties,
-  currentUser,
-  onAddEnquiry,
-  savedIds,
-  onToggleSave,
-  compareIds,
-  onToggleCompare
-}) {
+export default function PropertyDetail() {
   const { id } = useParams();
-  const navigate = useNavigate();
+  const property = initialProperties.find((p) => p.id === id) || initialProperties[0];
 
-  const property = properties.find((p) => p.id === id);
-  const [activeImage, setActiveImage] = useState(property?.image || "");
-  const [modalType, setModalType] = useState(null); // 'enquiry' or 'site_visit'
-  const [phone, setPhone] = useState(currentUser?.phone || "");
-  const [visitDate, setVisitDate] = useState("");
-  const [visitTime, setVisitTime] = useState("11:00 AM");
-  const [message, setMessage] = useState("");
+  const [activeImage, setActiveImage] = useState(property.image);
+  const [modalType, setModalType] = useState(null);
   const [submitted, setSubmitted] = useState(false);
-
-  if (!property) {
-    return (
-      <div className="max-w-3xl mx-auto py-20 text-center">
-        <h2 className="text-2xl font-bold">Property Not Found</h2>
-        <Link to="/properties" className="text-emerald-800 underline mt-3 inline-block">
-          Back to Properties
-        </Link>
-      </div>
-    );
-  }
-
-  const similarProperties = properties
-    .filter((p) => p.city === property.city && p.id !== property.id)
-    .slice(0, 2);
-
-  // Hybrid flow: login required only when booking/enquiring
-  const openActionModal = (type) => {
-    if (!currentUser) {
-      navigate(`/login?redirect=/properties/${property.id}`);
-      return;
-    }
-    setSubmitted(false);
-    setModalType(type);
-  };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    onAddEnquiry({
-      id: "enq-" + Date.now(),
-      propertyId: property.id,
-      propertyTitle: property.title,
-      buyerName: currentUser.name,
-      buyerEmail: currentUser.email,
-      phone,
-      type: modalType,
-      visitDate: modalType === "site_visit" ? visitDate : "",
-      visitTime: modalType === "site_visit" ? visitTime : "",
-      message,
-      status: "new"
-    });
     setSubmitted(true);
   };
 
@@ -80,14 +29,10 @@ export default function PropertyDetail({
       </Link>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
-        {/* Left: Images & Details */}
+        {/* Left Details */}
         <div className="lg:col-span-8 space-y-6">
           <div className="rounded-3xl overflow-hidden bg-stone-100 border border-stone-200 h-[400px]">
-            <img
-              src={activeImage || property.image}
-              alt={property.title}
-              className="w-full h-full object-cover"
-            />
+            <img src={activeImage} alt={property.title} className="w-full h-full object-cover" />
           </div>
 
           {property.gallery?.length > 1 && (
@@ -97,7 +42,7 @@ export default function PropertyDetail({
                   key={index}
                   onClick={() => setActiveImage(img)}
                   className={`w-24 h-16 rounded-xl overflow-hidden border-2 ${
-                    (activeImage || property.image) === img ? "border-emerald-800" : "border-transparent"
+                    activeImage === img ? "border-emerald-800" : "border-transparent"
                   }`}
                 >
                   <img src={img} alt="thumb" className="w-full h-full object-cover" />
@@ -106,7 +51,6 @@ export default function PropertyDetail({
             </div>
           )}
 
-          {/* Specs Card */}
           <div className="bg-white p-6 rounded-2xl border border-stone-200">
             <div className="flex flex-wrap items-center gap-2 mb-3">
               <span className="bg-emerald-900 text-white text-xs font-semibold px-3 py-1 rounded-full uppercase">
@@ -174,7 +118,7 @@ export default function PropertyDetail({
           </div>
         </div>
 
-        {/* Right: Sticky Action Box */}
+        {/* Right Sticky Action Card */}
         <div className="lg:col-span-4">
           <div className="sticky top-24 bg-white p-6 rounded-2xl border border-stone-200 shadow-lg space-y-5">
             <div>
@@ -187,7 +131,7 @@ export default function PropertyDetail({
 
             <div className="space-y-3">
               <button
-                onClick={() => openActionModal("site_visit")}
+                onClick={() => { setSubmitted(false); setModalType("site_visit"); }}
                 className="w-full bg-emerald-900 hover:bg-emerald-800 text-white font-semibold py-3.5 rounded-xl flex items-center justify-center gap-2 transition"
               >
                 <Calendar className="w-4 h-4 text-amber-400" />
@@ -195,57 +139,26 @@ export default function PropertyDetail({
               </button>
 
               <button
-                onClick={() => openActionModal("enquiry")}
+                onClick={() => { setSubmitted(false); setModalType("enquiry"); }}
                 className="w-full bg-amber-500 hover:bg-amber-400 text-emerald-950 font-semibold py-3.5 rounded-xl flex items-center justify-center gap-2 transition"
               >
                 <MessageSquare className="w-4 h-4" />
                 Send Enquiry
               </button>
 
-              <button
-                onClick={() => onToggleSave(property.id)}
+              <Link
+                to="/account"
                 className="w-full border border-stone-300 hover:bg-stone-50 text-slate-700 font-medium py-3 rounded-xl flex items-center justify-center gap-2 text-sm"
               >
-                <Heart
-                  className={`w-4 h-4 ${
-                    savedIds.includes(property.id) ? "fill-red-500 text-red-500" : ""
-                  }`}
-                />
-                {savedIds.includes(property.id) ? "Saved in Wishlist" : "Save Property"}
-              </button>
+                <Heart className="w-4 h-4 text-red-500" />
+                Save to Wishlist
+              </Link>
             </div>
-
-            {!currentUser && (
-              <p className="text-xs text-center text-slate-500 bg-stone-50 p-3 rounded-xl">
-                You can browse freely. Login is required only to book a visit or send an enquiry.
-              </p>
-            )}
           </div>
         </div>
       </div>
 
-      {/* Similar Properties */}
-      {similarProperties.length > 0 && (
-        <div className="mt-16">
-          <h2 className="text-2xl font-bold text-slate-900 mb-6">
-            More Properties in {property.city}
-          </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {similarProperties.map((item) => (
-              <PropertyCard
-                key={item.id}
-                property={item}
-                isSaved={savedIds.includes(item.id)}
-                onToggleSave={onToggleSave}
-                isCompared={compareIds.includes(item.id)}
-                onToggleCompare={onToggleCompare}
-              />
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* Modal for Site Visit / Enquiry */}
+      {/* Modal */}
       {modalType && (
         <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl">
@@ -255,13 +168,7 @@ export default function PropertyDetail({
                 <h3 className="text-xl font-bold text-slate-900">
                   {modalType === "site_visit" ? "Site Visit Requested!" : "Enquiry Sent!"}
                 </h3>
-                <p className="text-sm text-slate-600">
-                  Our property advisor will call you shortly. You can track status in{" "}
-                  <Link to="/account" className="text-emerald-800 font-semibold underline">
-                    My Bookings
-                  </Link>
-                  .
-                </p>
+                <p className="text-sm text-slate-600">Our property advisor will contact you shortly.</p>
                 <button
                   onClick={() => setModalType(null)}
                   className="mt-4 bg-emerald-900 text-white px-6 py-2.5 rounded-xl text-sm font-medium"
@@ -281,8 +188,6 @@ export default function PropertyDetail({
                   <input
                     type="tel"
                     required
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
                     placeholder="e.g. 9822012345"
                     className="w-full mt-1 px-3.5 py-2.5 border border-stone-300 rounded-xl text-sm"
                   />
@@ -292,21 +197,11 @@ export default function PropertyDetail({
                   <div className="grid grid-cols-2 gap-3">
                     <div>
                       <label className="text-xs font-semibold text-slate-700">Preferred Date</label>
-                      <input
-                        type="date"
-                        required
-                        value={visitDate}
-                        onChange={(e) => setVisitDate(e.target.value)}
-                        className="w-full mt-1 px-3 py-2 border border-stone-300 rounded-xl text-sm"
-                      />
+                      <input type="date" required className="w-full mt-1 px-3 py-2 border border-stone-300 rounded-xl text-sm" />
                     </div>
                     <div>
                       <label className="text-xs font-semibold text-slate-700">Time Slot</label>
-                      <select
-                        value={visitTime}
-                        onChange={(e) => setVisitTime(e.target.value)}
-                        className="w-full mt-1 px-3 py-2 border border-stone-300 rounded-xl text-sm bg-white"
-                      >
+                      <select className="w-full mt-1 px-3 py-2 border border-stone-300 rounded-xl text-sm bg-white">
                         <option>10:30 AM</option>
                         <option>12:00 PM</option>
                         <option>04:00 PM</option>
@@ -320,9 +215,7 @@ export default function PropertyDetail({
                   <label className="text-xs font-semibold text-slate-700">Message (Optional)</label>
                   <textarea
                     rows="3"
-                    value={message}
-                    onChange={(e) => setMessage(e.target.value)}
-                    placeholder="Any specific questions about floor, parking, or pricing..."
+                    placeholder="Any specific questions..."
                     className="w-full mt-1 px-3.5 py-2 border border-stone-300 rounded-xl text-sm"
                   />
                 </div>
@@ -335,10 +228,7 @@ export default function PropertyDetail({
                   >
                     Cancel
                   </button>
-                  <button
-                    type="submit"
-                    className="bg-emerald-900 text-white px-5 py-2.5 rounded-xl text-sm font-semibold"
-                  >
+                  <button type="submit" className="bg-emerald-900 text-white px-5 py-2.5 rounded-xl text-sm font-semibold">
                     Confirm Request
                   </button>
                 </div>

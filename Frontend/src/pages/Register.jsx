@@ -1,20 +1,12 @@
-import { useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Building2 } from "lucide-react";
 
-export default function Register({ onLogin }) {
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
-  const [password, setPassword] = useState("");
+export default function Register() {
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
-  const redirectPath = searchParams.get("redirect") || "/account";
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    onLogin({ name, email, phone });
-    navigate(redirectPath);
+    navigate("/account");
   };
 
   return (
@@ -30,52 +22,21 @@ export default function Register({ onLogin }) {
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="text-xs font-semibold text-slate-700">Full Name</label>
-            <input
-              type="text"
-              required
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="e.g. Aditya Tilekar"
-              className="w-full mt-1 px-4 py-2.5 border border-stone-200 rounded-xl text-sm"
-            />
+            <input type="text" required placeholder="e.g. Aditya Tilekar" className="w-full mt-1 px-4 py-2.5 border border-stone-200 rounded-xl text-sm" />
           </div>
           <div>
             <label className="text-xs font-semibold text-slate-700">Email</label>
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="aditya@gmail.com"
-              className="w-full mt-1 px-4 py-2.5 border border-stone-200 rounded-xl text-sm"
-            />
+            <input type="email" required placeholder="aditya@gmail.com" className="w-full mt-1 px-4 py-2.5 border border-stone-200 rounded-xl text-sm" />
           </div>
           <div>
             <label className="text-xs font-semibold text-slate-700">Mobile Number</label>
-            <input
-              type="tel"
-              required
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              placeholder="9822012345"
-              className="w-full mt-1 px-4 py-2.5 border border-stone-200 rounded-xl text-sm"
-            />
+            <input type="tel" required placeholder="9822012345" className="w-full mt-1 px-4 py-2.5 border border-stone-200 rounded-xl text-sm" />
           </div>
           <div>
             <label className="text-xs font-semibold text-slate-700">Password</label>
-            <input
-              type="password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
-              className="w-full mt-1 px-4 py-2.5 border border-stone-200 rounded-xl text-sm"
-            />
+            <input type="password" required placeholder="••••••••" className="w-full mt-1 px-4 py-2.5 border border-stone-200 rounded-xl text-sm" />
           </div>
-          <button
-            type="submit"
-            className="w-full bg-emerald-900 hover:bg-emerald-800 text-white font-semibold py-3 rounded-xl text-sm"
-          >
+          <button type="submit" className="w-full bg-emerald-900 hover:bg-emerald-800 text-white font-semibold py-3 rounded-xl text-sm">
             Register & Continue
           </button>
         </form>

@@ -1,20 +1,15 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Search, ShieldCheck, KeyRound, BadgeIndianRupee, ArrowRight, Sparkles } from "lucide-react";
+import { initialProperties } from "../data/mockData";
 import PropertyCard from "../components/PropertyCard";
 
-export default function Home({
-  properties,
-  savedIds,
-  onToggleSave,
-  compareIds,
-  onToggleCompare
-}) {
+export default function Home() {
   const navigate = useNavigate();
   const [city, setCity] = useState("");
   const [listingType, setListingType] = useState("buy");
 
-  const featuredList = properties.filter((p) => p.featured).slice(0, 3);
+  const featuredList = initialProperties.filter((p) => p.featured).slice(0, 3);
 
   const handleHeroSearch = (e) => {
     e.preventDefault();
@@ -26,7 +21,6 @@ export default function Home({
       {/* Hero Section */}
       <section className="relative bg-emerald-950 text-white overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-20 lg:py-24 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-          {/* Left Content */}
           <div className="lg:col-span-7 space-y-6">
             <div className="inline-flex items-center gap-2 bg-emerald-900/90 border border-emerald-700 text-amber-300 text-xs font-semibold px-4 py-1.5 rounded-full">
               <Sparkles className="w-3.5 h-3.5" />
@@ -42,7 +36,6 @@ export default function Home({
               Explore handpicked flats, independent villas, commercial spaces, and NA plots across Maharashtra with transparent pricing and instant site-visit booking.
             </p>
 
-            {/* Quick Search Box */}
             <form
               onSubmit={handleHeroSearch}
               className="bg-white p-2.5 rounded-2xl shadow-xl flex flex-col sm:flex-row gap-2 max-w-2xl"
@@ -86,7 +79,6 @@ export default function Home({
               </button>
             </form>
 
-            {/* Trust Stats */}
             <div className="pt-4 flex flex-wrap gap-8 border-t border-emerald-900/80">
               <div>
                 <p className="text-2xl font-bold text-white">250+</p>
@@ -103,11 +95,10 @@ export default function Home({
             </div>
           </div>
 
-          {/* Right Architectural Showcase */}
           <div className="lg:col-span-5 relative">
             <div className="rounded-3xl overflow-hidden border-4 border-emerald-900 shadow-2xl">
               <img
-                src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=80"
+                src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1400&q=95"
                 alt="Luxury Villa"
                 className="w-full h-[420px] object-cover"
               />
@@ -143,14 +134,7 @@ export default function Home({
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
           {featuredList.map((item) => (
-            <PropertyCard
-              key={item.id}
-              property={item}
-              isSaved={savedIds.includes(item.id)}
-              onToggleSave={onToggleSave}
-              isCompared={compareIds.includes(item.id)}
-              onToggleCompare={onToggleCompare}
-            />
+            <PropertyCard key={item.id} property={item} />
           ))}
         </div>
       </section>

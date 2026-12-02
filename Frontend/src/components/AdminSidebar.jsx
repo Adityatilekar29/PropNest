@@ -1,13 +1,14 @@
 import { Link, useLocation } from "react-router-dom";
 import { LayoutDashboard, Building, PlusCircle, MessageSquare, LogOut, ExternalLink } from "lucide-react";
 
-export default function AdminSidebar({ onAdminLogout }) {
+export default function AdminSidebar() {
   const location = useLocation();
 
   const linkClass = (path) =>
-    `flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition ${location.pathname === path
-      ? "bg-amber-500 text-emerald-950 font-semibold shadow-sm"
-      : "text-stone-300 hover:bg-emerald-900 hover:text-white"
+    `flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition ${
+      location.pathname === path
+        ? "bg-amber-500 text-emerald-950 font-semibold shadow-sm"
+        : "text-stone-300 hover:bg-emerald-900 hover:text-white"
     }`;
 
   return (
@@ -43,12 +44,12 @@ export default function AdminSidebar({ onAdminLogout }) {
         >
           <ExternalLink className="w-4 h-4" /> View Public Website
         </Link>
-        <button
-          onClick={onAdminLogout}
-          className="w-full flex items-center gap-2 px-4 py-2.5 text-xs text-red-300 hover:text-white rounded-xl hover:bg-red-950/60"
+        <Link
+          to="/admin/login"
+          className="flex items-center gap-2 px-4 py-2.5 text-xs text-red-300 hover:text-white rounded-xl hover:bg-red-950/60"
         >
           <LogOut className="w-4 h-4" /> Logout Admin
-        </button>
+        </Link>
       </div>
     </aside>
   );

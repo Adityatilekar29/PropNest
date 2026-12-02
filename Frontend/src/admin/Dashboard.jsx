@@ -1,33 +1,23 @@
-import { Navigate, Link } from "react-router-dom";
-import { Building2, CheckCircle2, Tag, MessageSquare, Calendar, Users, Plus } from "lucide-react";
+import { Link } from "react-router-dom";
+import { Building, CheckCircle, MessageSquare, Users, Plus } from "lucide-react";
+import { initialProperties, initialEnquiries, initialUsers } from "../data/mockData";
 import AdminSidebar from "../components/AdminSidebar";
 
-export default function Dashboard({ isAdmin, onAdminLogout, properties, enquiries, users }) {
-  if (!isAdmin) return <Navigate to="/admin/login" />;
-
-  const availableCount = properties.filter((p) => p.status === "available").length;
-  const soldRentedCount = properties.filter((p) => p.status !== "available").length;
-  const newEnquiriesCount = enquiries.filter((e) => e.status === "new").length;
-  const siteVisitsCount = enquiries.filter((e) => e.type === "site_visit").length;
-
-  const stats = [
-    { label: "Total Properties", value: properties.length, icon: Building2, color: "bg-emerald-50 text-emerald-900" },
-    { label: "Available Listings", value: availableCount, icon: CheckCircle2, color: "bg-green-50 text-green-800" },
-    { label: "Sold / Rented", value: soldRentedCount, icon: Tag, color: "bg-amber-50 text-amber-800" },
-    { label: "New Enquiries", value: newEnquiriesCount, icon: MessageSquare, color: "bg-blue-50 text-blue-800" },
-    { label: "Site Visits", value: siteVisitsCount, icon: Calendar, color: "bg-purple-50 text-purple-800" },
-    { label: "Registered Buyers", value: users.length, icon: Users, color: "bg-stone-100 text-slate-800" }
-  ];
+export default function Dashboard() {
+  const availableCount = initialProperties.filter((p) => p.status === "available").length;
+  const newLeadsCount = initialEnquiries.filter((e) => e.status === "new").length;
 
   return (
-    <div className="flex min-h-screen bg-[#FAF9F6]">
-      <AdminSidebar onAdminLogout={onAdminLogout} />
+    <div className="flex min-h-screen bg-stone-100">
+      <AdminSidebar />
 
-      <main className="flex-1 p-6 sm:p-10">
+      <div className="flex-1 p-8">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
           <div>
             <h1 className="text-2xl font-bold text-slate-900">Dashboard Overview</h1>
-            <p className="text-xs text-slate-500 mt-0.5">Live summary of properties, leads, and site visits</p>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Welcome back, PropNest Administrator
+            </p>
           </div>
           <Link
             to="/admin/add-property"
@@ -37,66 +27,75 @@ export default function Dashboard({ isAdmin, onAdminLogout, properties, enquirie
           </Link>
         </div>
 
-        {/* 6 Stats Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mb-10">
-          {stats.map((item, idx) => {
-            const Icon = item.icon;
-            return (
-              <div key={idx} className="bg-white p-5 rounded-2xl border border-stone-200 flex items-center justify-between">
-                <div>
-                  <p className="text-xs font-medium text-slate-500">{item.label}</p>
-                  <p className="text-2xl font-bold text-slate-900 mt-1">{item.value}</p>
-                </div>
-                <div className={`w-12 h-12 rounded-2xl flex items-center justify-center ${item.color}`}>
-                  <Icon className="w-6 h-6" />
-                </div>
-              </div>
-            );
-          })}
+        {/* Stat Cards */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
+          <div className="bg-white p-6 rounded-2xl border border-stone-200">
+            <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-900 flex items-center justify-center mb-3">
+              <Building className="w-5 h-5" />
+            </div>
+            <p className="text-xs text-slate-500 font-medium">Total Properties</p>
+            <p className="text-2xl font-bold text-slate-900 mt-1">{initialProperties.length}</p>
+          </div>
+
+          <div className="bg-white p-6 rounded-2xl border border-stone-200">
+            <div className="w-10 h-10 rounded-xl bg-green-50 text-green-700 flex items-center justify-center mb-3">
+              <CheckCircle className="w-5 h-5" />
+            </div>
+            <p className="text-xs text-slate-500 font-medium">Available Listings</p>
+            <p className="text-2xl font-bold text-slate-900 mt-1">{availableCount}</p>
+          </div>
+
+          <div className="bg-white p-6 rounded-2xl border border-stone-200">
+            <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center mb-3">
+              <MessageSquare className="w-5 h-5" />
+            </div>
+            <p className="text-xs text-slate-500 font-medium">New Enquiries / Visits</p>
+            <p className="text-2xl font-bold text-slate-900 mt-1">{newLeadsCount}</p>
+          </div>
+
+          <div className="bg-white p-6 rounded-2xl border border-stone-200">
+            <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center mb-3">
+              <Users className="w-5 h-5" />
+            </div>
+            <p className="text-xs text-slate-500 font-medium">Registered Buyers</p>
+            <p className="text-2xl font-bold text-slate-900 mt-1">{initialUsers.length}</p>
+          </div>
         </div>
 
-        {/* Recent Enquiries & Visits */}
-        <div className="bg-white rounded-2xl border border-stone-200 overflow-hidden">
-          <div className="p-5 border-b border-stone-100 flex items-center justify-between">
-            <h2 className="font-bold text-slate-900">Recent Enquiries & Site Visits</h2>
+        {/* Recent Requests */}
+        <div className="bg-white rounded-2xl border border-stone-200 p-6">
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="font-bold text-slate-900">Recent Site Visit & Enquiry Requests</h2>
             <Link to="/admin/leads" className="text-xs font-semibold text-emerald-800 hover:underline">
               Manage All →
             </Link>
           </div>
+
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="bg-stone-50 text-xs uppercase text-slate-500">
+              <thead className="border-b border-stone-200 text-xs uppercase text-slate-500">
                 <tr>
-                  <th className="p-4">Buyer</th>
-                  <th className="p-4">Property</th>
-                  <th className="p-4">Type</th>
-                  <th className="p-4">Status</th>
+                  <th className="py-3">Buyer</th>
+                  <th className="py-3">Property</th>
+                  <th className="py-3">Type</th>
+                  <th className="py-3">Visit Slot</th>
+                  <th className="py-3">Status</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-stone-100">
-                {enquiries.slice(0, 5).map((item) => (
-                  <tr key={item.id}>
-                    <td className="p-4">
-                      <p className="font-semibold text-slate-900">{item.buyerName}</p>
-                      <p className="text-xs text-slate-500">{item.phone}</p>
+                {initialEnquiries.slice(0, 5).map((e) => (
+                  <tr key={e.id}>
+                    <td className="py-3 font-medium text-slate-900">
+                      {e.buyerName} <span className="block text-xs text-slate-400">{e.phone}</span>
                     </td>
-                    <td className="p-4 text-slate-700">{item.propertyTitle}</td>
-                    <td className="p-4">
-                      <span className="text-xs font-semibold capitalize bg-stone-100 px-2.5 py-1 rounded-full">
-                        {item.type.replace("_", " ")}
-                      </span>
+                    <td className="py-3 text-slate-700">{e.propertyTitle}</td>
+                    <td className="py-3 capitalize text-xs font-semibold">{e.type.replace("_", " ")}</td>
+                    <td className="py-3 text-xs text-slate-600">
+                      {e.visitDate ? `${e.visitDate} (${e.visitTime})` : "—"}
                     </td>
-                    <td className="p-4">
-                      <span
-                        className={`text-xs font-bold uppercase px-2.5 py-1 rounded-full ${
-                          item.status === "new"
-                            ? "bg-amber-100 text-amber-800"
-                            : item.status === "contacted"
-                            ? "bg-blue-100 text-blue-800"
-                            : "bg-emerald-100 text-emerald-800"
-                        }`}
-                      >
-                        {item.status}
+                    <td className="py-3">
+                      <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800 uppercase">
+                        {e.status}
                       </span>
                     </td>
                   </tr>
@@ -105,7 +104,7 @@ export default function Dashboard({ isAdmin, onAdminLogout, properties, enquirie
             </table>
           </div>
         </div>
-      </main>
+      </div>
     </div>
   );
 }
