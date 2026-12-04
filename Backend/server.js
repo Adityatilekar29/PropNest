@@ -4,13 +4,26 @@ const connectDB = require("./src/db/db");
 require("dotenv").config();
 const app = express();
 const path = require("node:path");
-
-app.use(cors());
-app.use(express.json());
-
 require("node:dns/promises").setServers(["1.1.1.1", "8.8.8.8"]);
 
 connectDB();
+
+app.use(cors());
+app.use(express.json());
+app.use("/images", express.static(path.join(__dirname, "media")))
+
+
+const authRoutes = require("./src/routes/authRoutes");
+const propertyRoutes = require("./src/routes/propertyRoutes");
+const enquiryRoutes = require("./src/routes/enquiryRoutes");
+const savedRoutes = require("./src/routes/savedRoutes");
+const userRoutes = require("./src/routes/userRoutes");
+
+app.use("/api/auth", authRoutes);
+app.use("/api/properties", propertyRoutes);
+app.use("/api/enquiries", enquiryRoutes);
+app.use("/api/saved", savedRoutes);
+app.use("/api/users", userRoutes);
 
 app.get("/", (req, res) => {
     res.send("propnest-portal Backend is running");
