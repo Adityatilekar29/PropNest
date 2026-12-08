@@ -5,6 +5,9 @@ import { initialProperties, initialEnquiries, initialUsers } from "./data/mockDa
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
 
+// react-hot-toast
+import { Toaster } from 'react-hot-toast'
+
 import Home from "./pages/Home";
 import Properties from "./pages/Properties";
 import PropertyDetail from "./pages/PropertyDetail";
@@ -285,6 +288,17 @@ export default function App() {
           />
         </Routes>
       </LayoutWrapper>
+
+      <div><Toaster
+        position="top-center"
+        containerStyle={{ top: 70 }}
+        reverseOrder={false}
+        toastOptions={{
+          duration: 3000,
+          style: { fontWeight: 650 }
+        }}
+      /></div>
+
     </BrowserRouter>
   );
 }

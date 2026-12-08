@@ -1,15 +1,39 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ShieldCheck } from "lucide-react";
+import AuthUser from "../helper/AuthUser";
+import toast from "react-hot-toast";
 
 export default function AdminLogin() {
   const [email, setEmail] = useState("admin@propnest.in");
   const [password, setPassword] = useState("admin123");
+  const { http } = AuthUser();
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
   const navigate = useNavigate();
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    navigate("/admin/dashboard");
+
+    try {
+      const res = await http.post("auth/login", { email, password });
+      
+      if (res.data.user.role !== "admin") {
+        toast.error("Access denied! Only admin can login here.");
+        setLoading(false);
+        return;
+      }
+      console.log(res.data);
+
+      localStorage.setItem("token", res.data.token);
+      localStorage.setItem("user", JSON.stringify(res.data.user));
+
+      navigate("/admin/dashboard");
+    } catch (error) {
+      console.log(error);
+      toast.error("Invalid admin credentials")
+    }
+
   };
 
   return (
@@ -22,6 +46,12 @@ export default function AdminLogin() {
         <p className="text-xs text-slate-500 mt-1 mb-6">
           Authorized company staff only.
         </p>
+
+        {error && (
+          <div className="bg-red-50 border border-red-200 text-red-700 text-xs font-medium px-4 py-3 rounded-xl mb-4">
+            {error}
+          </div>
+        )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
