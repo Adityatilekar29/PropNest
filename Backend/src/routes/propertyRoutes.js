@@ -7,8 +7,8 @@ const propertyController = require("../controllers/propertyController");
 const upload = require("../middleware/multer");
 
 // Public Routes (Konihi baghu shakto)
-router.get("/get/property", propertyController.getAllProperty);
-router.get("/get/property/:id", propertyController.getSingleProperty);
+router.get("/get", propertyController.getAllProperty);
+router.get("/get/:id", propertyController.getSingleProperty);
 
 // Admin Only Routes
 router.post("/create", auth, isAdmin, upload.array("images", 5), propertyController.createProperty);

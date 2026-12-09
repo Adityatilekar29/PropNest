@@ -1,16 +1,85 @@
 import { useParams, useNavigate } from "react-router-dom";
-import { initialProperties } from "../data/mockData";
 import AdminSidebar from "../components/AdminSidebar";
+import { useEffect, useState } from "react";
+import AuthUser from "../helper/AuthUser";
+import toast from "react-hot-toast";
 
 export default function PropertyForm() {
-  const { id } = useParams();
   const navigate = useNavigate();
+  const { id } = useParams(); // Edit button var click kela tar URL madhun id yeil
   const isEdit = Boolean(id);
-  const existing = initialProperties.find((p) => p.id === id);
+  const { http, https } = AuthUser();
 
-  const handleSubmit = (e) => {
+  const [property, setProperty] = useState({
+    title: "",
+    description: "",
+    listingType: "buy",
+    category: "flat",
+    price: "",
+    bhk: "0",
+    areaSqft: "",
+    furnishing: "semi",
+    possession: "ready",
+    address: "",
+    city: "Pune",
+    locality: "",
+    amenities: "",
+    images: null,
+    status: "available",
+    featured: false,
+  });
+
+  // Edit page open zalyavar junya property cha data form madhe bharnyasathi
+  useEffect(() => {
+    if (id) {
+      http.get(`/properties/get/${id}`).then((res) => {
+        setProperty({
+          ...res.data.property,
+          images: null, // Navin photo select kela tarach badlel
+        });
+      });
+    }
+  }, [id]);
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    navigate("/admin/properties");
+
+    const formData = new FormData();
+    formData.append("title", property.title);
+    formData.append("description", property.description);
+    formData.append("listingType", property.listingType);
+    formData.append("category", property.category);
+    formData.append("price", property.price);
+    formData.append("bhk", property.bhk);
+    formData.append("areaSqft", property.areaSqft);
+    formData.append("furnishing", property.furnishing);
+    formData.append("possession", property.possession);
+    formData.append("address", property.address);
+    formData.append("city", property.city);
+    formData.append("locality", property.locality);
+    formData.append("amenities", property.amenities);
+    formData.append("status", property.status);
+    formData.append("featured", property.featured);
+
+    if (property.images) {
+      formData.append("images", property.images);
+    }
+
+    try {
+      if (isEdit) {
+        // Edit sathi PUT request
+        await https.put(`/properties/edit/${id}`, formData);
+        toast.success("Property updated successfully");
+      } else {
+        // Add sathi POST request
+        await https.post("/properties/create", formData);
+        toast.success("Property created successfully");
+      }
+      navigate("/admin/properties");
+    } catch (error) {
+      console.log(error);
+      toast.error("Something went wrong");
+    }
   };
 
   return (
@@ -32,7 +101,8 @@ export default function PropertyForm() {
               <input
                 type="text"
                 required
-                defaultValue={existing?.title || ""}
+                value={property.title}
+                onChange={(e) => setProperty({ ...property, title: e.target.value })}
                 placeholder="e.g. Emerald Heights 3BHK Sky Residence"
                 className="w-full mt-1 px-4 py-2.5 border border-stone-200 rounded-xl text-sm"
               />
@@ -42,7 +112,8 @@ export default function PropertyForm() {
               <div>
                 <label className="text-xs font-semibold text-slate-700">Listing Type</label>
                 <select
-                  defaultValue={existing?.listingType || "buy"}
+                  value={property.listingType}
+                  onChange={(e) => setProperty({ ...property, listingType: e.target.value })}
                   className="w-full mt-1 px-3.5 py-2.5 border border-stone-200 rounded-xl text-sm bg-white"
                 >
                   <option value="buy">Buy (Sale)</option>
@@ -53,7 +124,8 @@ export default function PropertyForm() {
               <div>
                 <label className="text-xs font-semibold text-slate-700">Category</label>
                 <select
-                  defaultValue={existing?.category || "flat"}
+                  value={property.category}
+                  onChange={(e) => setProperty({ ...property, category: e.target.value })}
                   className="w-full mt-1 px-3.5 py-2.5 border border-stone-200 rounded-xl text-sm bg-white"
                 >
                   <option value="flat">Flat / Apartment</option>
@@ -67,7 +139,8 @@ export default function PropertyForm() {
               <div>
                 <label className="text-xs font-semibold text-slate-700">Furnishing</label>
                 <select
-                  defaultValue={existing?.furnishing || "semi"}
+                  value={property.furnishing}
+                  onChange={(e) => setProperty({ ...property, furnishing: e.target.value })}
                   className="w-full mt-1 px-3.5 py-2.5 border border-stone-200 rounded-xl text-sm bg-white"
                 >
                   <option value="furnished">Furnished</option>
@@ -83,18 +156,9 @@ export default function PropertyForm() {
                 <input
                   type="number"
                   required
-                  defaultValue={existing?.price || ""}
+                  value={property.price}
+                  onChange={(e) => setProperty({ ...property, price: e.target.value })}
                   placeholder="9500000"
-                  className="w-full mt-1 px-3.5 py-2.5 border border-stone-200 rounded-xl text-sm"
-                />
-              </div>
-              <div>
-                <label className="text-xs font-semibold text-slate-700">Display Price Label</label>
-                <input
-                  type="text"
-                  required
-                  defaultValue={existing?.priceLabel || ""}
-                  placeholder="₹ 95 Lac"
                   className="w-full mt-1 px-3.5 py-2.5 border border-stone-200 rounded-xl text-sm"
                 />
               </div>
@@ -102,7 +166,8 @@ export default function PropertyForm() {
                 <label className="text-xs font-semibold text-slate-700">BHK (0 for Plot/Shop)</label>
                 <input
                   type="number"
-                  defaultValue={existing?.bhk ?? 3}
+                  value={property.bhk}
+                  onChange={(e) => setProperty({ ...property, bhk: e.target.value })}
                   className="w-full mt-1 px-3.5 py-2.5 border border-stone-200 rounded-xl text-sm"
                 />
               </div>
@@ -111,10 +176,22 @@ export default function PropertyForm() {
                 <input
                   type="number"
                   required
-                  defaultValue={existing?.areaSqft || ""}
+                  value={property.areaSqft}
+                  onChange={(e) => setProperty({ ...property, areaSqft: e.target.value })}
                   placeholder="1450"
                   className="w-full mt-1 px-3.5 py-2.5 border border-stone-200 rounded-xl text-sm"
                 />
+              </div>
+              <div>
+                <label className="text-xs font-semibold text-slate-700">Possession</label>
+                <select
+                  value={property.possession}
+                  onChange={(e) => setProperty({ ...property, possession: e.target.value })}
+                  className="w-full mt-1 px-3.5 py-2.5 border border-stone-200 rounded-xl text-sm bg-white"
+                >
+                  <option value="ready">Ready to Move</option>
+                  <option value="under_construction">Under Construction</option>
+                </select>
               </div>
             </div>
 
@@ -122,7 +199,8 @@ export default function PropertyForm() {
               <div>
                 <label className="text-xs font-semibold text-slate-700">City</label>
                 <select
-                  defaultValue={existing?.city || "Pune"}
+                  value={property.city}
+                  onChange={(e) => setProperty({ ...property, city: e.target.value })}
                   className="w-full mt-1 px-3.5 py-2.5 border border-stone-200 rounded-xl text-sm bg-white"
                 >
                   <option value="Pune">Pune</option>
@@ -136,7 +214,8 @@ export default function PropertyForm() {
                 <input
                   type="text"
                   required
-                  defaultValue={existing?.locality || ""}
+                  value={property.locality}
+                  onChange={(e) => setProperty({ ...property, locality: e.target.value })}
                   placeholder="e.g. Baner"
                   className="w-full mt-1 px-3.5 py-2.5 border border-stone-200 rounded-xl text-sm"
                 />
@@ -148,18 +227,19 @@ export default function PropertyForm() {
               <input
                 type="text"
                 required
-                defaultValue={existing?.address || ""}
+                value={property.address}
+                onChange={(e) => setProperty({ ...property, address: e.target.value })}
                 placeholder="Near Balewadi High Street, Baner, Pune"
                 className="w-full mt-1 px-4 py-2.5 border border-stone-200 rounded-xl text-sm"
               />
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-slate-700">Cover Image URL (Cloudinary / Unsplash)</label>
+              <label className="text-xs font-semibold text-slate-700">Property Photo</label>
               <input
-                type="url"
-                defaultValue={existing?.image || ""}
-                placeholder="https://..."
+                type="file"
+                accept="image/*"
+                onChange={(e) => setProperty({ ...property, images: e.target.files[0] })}
                 className="w-full mt-1 px-4 py-2.5 border border-stone-200 rounded-xl text-sm"
               />
             </div>
@@ -168,7 +248,9 @@ export default function PropertyForm() {
               <label className="text-xs font-semibold text-slate-700">Amenities (Comma separated)</label>
               <input
                 type="text"
-                defaultValue={existing?.amenities?.join(", ") || "Covered Parking, Lift, Gym, 24x7 Security"}
+                value={property.amenities}
+                onChange={(e) => setProperty({ ...property, amenities: e.target.value })}
+                placeholder="Parking, Lift, Gym"
                 className="w-full mt-1 px-4 py-2.5 border border-stone-200 rounded-xl text-sm"
               />
             </div>
@@ -178,7 +260,8 @@ export default function PropertyForm() {
               <textarea
                 rows="3"
                 required
-                defaultValue={existing?.description || ""}
+                value={property.description}
+                onChange={(e) => setProperty({ ...property, description: e.target.value })}
                 placeholder="Write key highlights about the property..."
                 className="w-full mt-1 px-4 py-2.5 border border-stone-200 rounded-xl text-sm"
               />
@@ -187,7 +270,8 @@ export default function PropertyForm() {
             <label className="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
               <input
                 type="checkbox"
-                defaultChecked={existing?.featured ?? true}
+                checked={property.featured}
+                onChange={(e) => setProperty({ ...property, featured: e.target.checked })}
                 className="accent-emerald-800 w-4 h-4"
               />
               Mark as Featured Property on Home Page
@@ -196,7 +280,7 @@ export default function PropertyForm() {
             <div className="flex gap-3 pt-2">
               <button
                 type="submit"
-                className="bg-emerald-900 hover:bg-emerald-800 text-white font-semibold px-6 py-3 rounded-xl text-sm"
+                className="bg-emerald-900 cursor-pointer hover:bg-emerald-800 text-white font-semibold px-6 py-3 rounded-xl text-sm"
               >
                 {isEdit ? "Update Property" : "Publish Property"}
               </button>

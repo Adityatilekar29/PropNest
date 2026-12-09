@@ -1,11 +1,48 @@
 import { Link } from "react-router-dom";
 import { Building, CheckCircle, MessageSquare, Users, Plus } from "lucide-react";
-import { initialProperties, initialEnquiries, initialUsers } from "../data/mockData";
 import AdminSidebar from "../components/AdminSidebar";
+import { useEffect, useState } from "react";
+import toast from "react-hot-toast";
+import AuthUser from "../helper/AuthUser";
 
 export default function Dashboard() {
-  const availableCount = initialProperties.filter((p) => p.status === "available").length;
-  const newLeadsCount = initialEnquiries.filter((e) => e.status === "new").length;
+  const [adminData, setAdminData] = useState(null);
+  const [properties, setProperties] = useState([]);
+  const [enquiries, setEnquiries] = useState([]);
+  const [users, setUsers] = useState([]);
+  const { http } = AuthUser();
+
+  const fetchDashboardData = async () => {
+    const token = localStorage.getItem("token");
+    if (!token) {
+      return toast.error("Token Not Found");
+    }
+
+    try {
+      // AuthUser automatically Authorization header attach karto
+      const [meRes, propRes, enqRes, userRes] = await Promise.all([
+        http.get("/auth/me"),
+        http.get("/properties/get"),
+        http.get("/enquiries/all"),
+        http.get("/users/all"),
+      ]);
+
+      setAdminData(meRes.data.user);
+      setProperties(propRes.data.property || propRes.data.properties || []);
+      setEnquiries(enqRes.data.enquiries || []);
+      setUsers(userRes.data.users || []);
+    } catch (error) {
+      console.log(error);
+      toast.error(error.response?.data?.message || "Failed to load dashboard");
+    }
+  };
+
+  useEffect(() => {
+    fetchDashboardData();
+  }, []);
+
+  const availableCount = properties.filter((p) => p.status === "available").length;
+  const newLeadsCount = enquiries.filter((e) => e.status === "new").length;
 
   return (
     <div className="flex min-h-screen bg-stone-100">
@@ -16,7 +53,7 @@ export default function Dashboard() {
           <div>
             <h1 className="text-2xl font-bold text-slate-900">Dashboard Overview</h1>
             <p className="text-xs text-slate-500 mt-0.5">
-              Welcome back, PropNest Administrator
+              Welcome back, {adminData?.name || "PropNest Administrator"}
             </p>
           </div>
           <Link
@@ -34,7 +71,7 @@ export default function Dashboard() {
               <Building className="w-5 h-5" />
             </div>
             <p className="text-xs text-slate-500 font-medium">Total Properties</p>
-            <p className="text-2xl font-bold text-slate-900 mt-1">{initialProperties.length}</p>
+            <p className="text-2xl font-bold text-slate-900 mt-1">{properties.length}</p>
           </div>
 
           <div className="bg-white p-6 rounded-2xl border border-stone-200">
@@ -58,7 +95,7 @@ export default function Dashboard() {
               <Users className="w-5 h-5" />
             </div>
             <p className="text-xs text-slate-500 font-medium">Registered Buyers</p>
-            <p className="text-2xl font-bold text-slate-900 mt-1">{initialUsers.length}</p>
+            <p className="text-2xl font-bold text-slate-900 mt-1">{users.length}</p>
           </div>
         </div>
 
@@ -83,13 +120,16 @@ export default function Dashboard() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-stone-100">
-                {initialEnquiries.slice(0, 5).map((e) => (
-                  <tr key={e.id}>
+                {enquiries.slice(0, 5).map((e) => (
+                  <tr key={e._id}>
                     <td className="py-3 font-medium text-slate-900">
-                      {e.buyerName} <span className="block text-xs text-slate-400">{e.phone}</span>
+                      {e.user?.name || "Buyer"}{" "}
+                      <span className="block text-xs text-slate-400">{e.phone}</span>
                     </td>
-                    <td className="py-3 text-slate-700">{e.propertyTitle}</td>
-                    <td className="py-3 capitalize text-xs font-semibold">{e.type.replace("_", " ")}</td>
+                    <td className="py-3 text-slate-700">{e.property?.title || "Property"}</td>
+                    <td className="py-3 capitalize text-xs font-semibold">
+                      {e.type?.replace("_", " ")}
+                    </td>
                     <td className="py-3 text-xs text-slate-600">
                       {e.visitDate ? `${e.visitDate} (${e.visitTime})` : "—"}
                     </td>

@@ -17,7 +17,7 @@ export default function AdminLogin() {
 
     try {
       const res = await http.post("auth/login", { email, password });
-      
+
       if (res.data.user.role !== "admin") {
         toast.error("Access denied! Only admin can login here.");
         setLoading(false);
@@ -59,7 +59,8 @@ export default function AdminLogin() {
             <input
               type="email"
               required
-              value={email}
+              placeholder="Enter email"
+              // value={email ? "" : "Enter email"}
               onChange={(e) => setEmail(e.target.value)}
               className="w-full mt-1 px-4 py-2.5 border border-stone-200 rounded-xl text-sm"
             />
@@ -69,7 +70,8 @@ export default function AdminLogin() {
             <input
               type="password"
               required
-              value={password}
+              placeholder="password"
+              // value={password?"":"Enter password"}
               onChange={(e) => setPassword(e.target.value)}
               className="w-full mt-1 px-4 py-2.5 border border-stone-200 rounded-xl text-sm"
             />
