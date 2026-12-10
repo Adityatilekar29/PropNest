@@ -1,12 +1,9 @@
-import { useState, useEffect } from "react";
-import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
-import { initialProperties, initialEnquiries, initialUsers } from "./data/mockData";
+import { useState } from "react";
+import { BrowserRouter, Routes, Route, useLocation, Navigate } from "react-router-dom";
+import { Toaster } from "react-hot-toast";
 
 import Navbar from "./components/Navbar";
 import Footer from "./components/Footer";
-
-// react-hot-toast
-import { Toaster } from 'react-hot-toast'
 
 import Home from "./pages/Home";
 import Properties from "./pages/Properties";
@@ -25,19 +22,24 @@ import ManageProperties from "./admin/ManageProperties";
 import PropertyForm from "./admin/PropertyForm";
 import ManageLeads from "./admin/ManageLeads";
 
-function LayoutWrapper({ children, currentUser, onLogout, compareCount }) {
+// Admin route protection (bina admin token redirect to /admin/login)
+function AdminRoute({ children }) {
+  const token = localStorage.getItem("token");
+  const user = JSON.parse(localStorage.getItem("user") || "null");
+
+  if (!token || user?.role !== "admin") {
+    return <Navigate to="/admin/login" replace />;
+  }
+  return children;
+}
+
+function LayoutWrapper({ children, compareCount }) {
   const location = useLocation();
   const isAdminRoute = location.pathname.startsWith("/admin");
 
   return (
     <div className="min-h-screen flex flex-col">
-      {!isAdminRoute && (
-        <Navbar
-          currentUser={currentUser}
-          onLogout={onLogout}
-          compareCount={compareCount}
-        />
-      )}
+      {!isAdminRoute && <Navbar compareCount={compareCount} />}
       <main className="flex-1">{children}</main>
       {!isAdminRoute && <Footer />}
     </div>
@@ -45,63 +47,7 @@ function LayoutWrapper({ children, currentUser, onLogout, compareCount }) {
 }
 
 export default function App() {
-  const [properties, setProperties] = useState(() => {
-    const saved = localStorage.getItem("propnest_properties");
-    return saved ? JSON.parse(saved) : initialProperties;
-  });
-
-  const [enquiries, setEnquiries] = useState(() => {
-    const saved = localStorage.getItem("propnest_enquiries");
-    return saved ? JSON.parse(saved) : initialEnquiries;
-  });
-
-  const [users] = useState(initialUsers);
-
-  const [currentUser, setCurrentUser] = useState(() => {
-    const saved = localStorage.getItem("propnest_user");
-    return saved ? JSON.parse(saved) : null;
-  });
-
-  const [isAdmin, setIsAdmin] = useState(() => {
-    return localStorage.getItem("propnest_admin") === "true";
-  });
-
-  const [savedIds, setSavedIds] = useState(["prop-1"]);
-  const [compareIds, setCompareIds] = useState(["prop-1", "prop-2"]);
-
-  useEffect(() => {
-    localStorage.setItem("propnest_properties", JSON.stringify(properties));
-  }, [properties]);
-
-  useEffect(() => {
-    localStorage.setItem("propnest_enquiries", JSON.stringify(enquiries));
-  }, [enquiries]);
-
-  const handleLogin = (userData) => {
-    setCurrentUser(userData);
-    localStorage.setItem("propnest_user", JSON.stringify(userData));
-  };
-
-  const handleLogout = () => {
-    setCurrentUser(null);
-    localStorage.removeItem("propnest_user");
-  };
-
-  const handleAdminLogin = (status) => {
-    setIsAdmin(status);
-    localStorage.setItem("propnest_admin", String(status));
-  };
-
-  const handleAdminLogout = () => {
-    setIsAdmin(false);
-    localStorage.removeItem("propnest_admin");
-  };
-
-  const toggleSave = (id) => {
-    setSavedIds((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-    );
-  };
+  const [compareIds, setCompareIds] = useState([]);
 
   const toggleCompare = (id) => {
     setCompareIds((prev) => {
@@ -114,191 +60,93 @@ export default function App() {
     });
   };
 
-  const addEnquiry = (newReq) => {
-    setEnquiries((prev) => [newReq, ...prev]);
-  };
-
-  const updateEnquiryStatus = (id, status) => {
-    setEnquiries((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, status } : item))
-    );
-  };
-
-  const saveProperty = (propData, isEdit) => {
-    if (isEdit) {
-      setProperties((prev) => prev.map((p) => (p.id === propData.id ? propData : p)));
-    } else {
-      setProperties((prev) => [propData, ...prev]);
-    }
-  };
-
-  const updatePropertyStatus = (id, status) => {
-    setProperties((prev) =>
-      prev.map((p) => (p.id === id ? { ...p, status } : p))
-    );
-  };
-
-  const deleteProperty = (id) => {
-    if (window.confirm("Delete this property?")) {
-      setProperties((prev) => prev.filter((p) => p.id !== id));
-    }
-  };
-
   return (
     <BrowserRouter>
-      <LayoutWrapper
-        currentUser={currentUser}
-        onLogout={handleLogout}
-        compareCount={compareIds.length}
-      >
+      <LayoutWrapper compareCount={compareIds.length}>
         <Routes>
           {/* Public Routes */}
           <Route
             path="/"
-            element={
-              <Home
-                properties={properties}
-                savedIds={savedIds}
-                onToggleSave={toggleSave}
-                compareIds={compareIds}
-                onToggleCompare={toggleCompare}
-              />
-            }
+            element={<Home compareIds={compareIds} onToggleCompare={toggleCompare} />}
           />
           <Route
             path="/properties"
-            element={
-              <Properties
-                properties={properties}
-                savedIds={savedIds}
-                onToggleSave={toggleSave}
-                compareIds={compareIds}
-                onToggleCompare={toggleCompare}
-              />
-            }
+            element={<Properties compareIds={compareIds} onToggleCompare={toggleCompare} />}
           />
           <Route
             path="/properties/:id"
-            element={
-              <PropertyDetail
-                properties={properties}
-                currentUser={currentUser}
-                onAddEnquiry={addEnquiry}
-                savedIds={savedIds}
-                onToggleSave={toggleSave}
-                compareIds={compareIds}
-                onToggleCompare={toggleCompare}
-              />
-            }
+            element={<PropertyDetail compareIds={compareIds} onToggleCompare={toggleCompare} />}
           />
           <Route
             path="/compare"
-            element={
-              <Compare
-                properties={properties}
-                compareIds={compareIds}
-                onToggleCompare={toggleCompare}
-              />
-            }
+            element={<Compare compareIds={compareIds} onToggleCompare={toggleCompare} />}
           />
           <Route path="/emi" element={<EmiCalculator />} />
           <Route path="/about" element={<About />} />
           <Route path="/contact" element={<Contact />} />
 
           {/* Auth & Buyer Account */}
-          <Route path="/login" element={<Login onLogin={handleLogin} />} />
-          <Route path="/register" element={<Register onLogin={handleLogin} />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
           <Route
             path="/account"
-            element={
-              <MyAccount
-                currentUser={currentUser}
-                properties={properties}
-                savedIds={savedIds}
-                onToggleSave={toggleSave}
-                compareIds={compareIds}
-                onToggleCompare={toggleCompare}
-                enquiries={enquiries}
-              />
-            }
+            element={<MyAccount compareIds={compareIds} onToggleCompare={toggleCompare} />}
           />
 
           {/* Admin Routes */}
-          <Route
-            path="/admin/login"
-            element={<AdminLogin onAdminLogin={handleAdminLogin} />}
-          />
+          <Route path="/admin/login" element={<AdminLogin />} />
           <Route
             path="/admin/dashboard"
             element={
-              <Dashboard
-                isAdmin={isAdmin}
-                onAdminLogout={handleAdminLogout}
-                properties={properties}
-                enquiries={enquiries}
-                users={users}
-              />
+              <AdminRoute>
+                <Dashboard />
+              </AdminRoute>
             }
           />
           <Route
             path="/admin/properties"
             element={
-              <ManageProperties
-                isAdmin={isAdmin}
-                onAdminLogout={handleAdminLogout}
-                properties={properties}
-                onUpdateStatus={updatePropertyStatus}
-                onDeleteProperty={deleteProperty}
-              />
+              <AdminRoute>
+                <ManageProperties />
+              </AdminRoute>
             }
           />
           <Route
             path="/admin/add-property"
             element={
-              <PropertyForm
-                isAdmin={isAdmin}
-                onAdminLogout={handleAdminLogout}
-                properties={properties}
-                onSaveProperty={saveProperty}
-              />
+              <AdminRoute>
+                <PropertyForm />
+              </AdminRoute>
             }
           />
           <Route
             path="/admin/edit-property/:id"
             element={
-              <PropertyForm
-                isAdmin={isAdmin}
-                onAdminLogout={handleAdminLogout}
-                properties={properties}
-                onSaveProperty={saveProperty}
-              />
+              <AdminRoute>
+                <PropertyForm />
+              </AdminRoute>
             }
           />
           <Route
             path="/admin/leads"
             element={
-              <ManageLeads
-                isAdmin={isAdmin}
-                onAdminLogout={handleAdminLogout}
-                enquiries={enquiries}
-                onUpdateEnquiryStatus={updateEnquiryStatus}
-                users={users}
-              />
+              <AdminRoute>
+                <ManageLeads />
+              </AdminRoute>
             }
           />
         </Routes>
       </LayoutWrapper>
 
-      <div><Toaster
+      <Toaster
         position="top-center"
         containerStyle={{ top: 70 }}
         reverseOrder={false}
         toastOptions={{
           duration: 3000,
-          style: { fontWeight: 650 }
+          style: { fontWeight: 650 },
         }}
-      /></div>
-
+      />
     </BrowserRouter>
   );
 }

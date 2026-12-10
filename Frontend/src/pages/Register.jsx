@@ -1,12 +1,50 @@
 import { Link, useNavigate } from "react-router-dom";
 import { Building2 } from "lucide-react";
+import { useState } from "react";
+import AuthUser from "../helper/AuthUser";
+import toast from "react-hot-toast";
 
 export default function Register() {
   const navigate = useNavigate();
+  const { http } = AuthUser();
+  const [formData, setFormData] = useState({
+    name: "",
+    email: "",
+    phone: "",
+    password: "",
+    status: "active",
+  });
 
-  const handleSubmit = (e) => {
+  const handleChange = (e) => {
+    setFormData({
+      ...formData,
+      [e.target.name]: e.target.value,
+    });
+  };
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    navigate("/account");
+    try {
+      // Fix 1: Response 'res' madhe store kela
+      const res = await http.post("/auth/register", formData);
+      toast.success("Register Successfully");
+
+      setFormData({
+        name: "",
+        email: "",
+        phone: "",
+        password: "",
+        status: "active",
+      });
+
+      localStorage.setItem("token", res.data.token);
+      localStorage.setItem("user", JSON.stringify(res.data.user));
+
+      navigate("/");
+    } catch (error) {
+      console.log(error);
+      toast.error(error.response?.data?.message || "Registration failed");
+    }
   };
 
   return (
@@ -22,21 +60,57 @@ export default function Register() {
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="text-xs font-semibold text-slate-700">Full Name</label>
-            <input type="text" required placeholder="e.g. Aditya Tilekar" className="w-full mt-1 px-4 py-2.5 border border-stone-200 rounded-xl text-sm" />
+            <input
+              value={formData.name}
+              onChange={handleChange}
+              name="name"
+              type="text"
+              required
+              placeholder="e.g. Aditya Tilekar"
+              className="w-full mt-1 px-4 py-2.5 border border-stone-200 rounded-xl text-sm"
+            />
           </div>
           <div>
             <label className="text-xs font-semibold text-slate-700">Email</label>
-            <input type="email" required placeholder="aditya@gmail.com" className="w-full mt-1 px-4 py-2.5 border border-stone-200 rounded-xl text-sm" />
+            <input
+              value={formData.email}
+              onChange={handleChange}
+              name="email"
+              type="email"
+              required
+              placeholder="aditya@gmail.com"
+              className="w-full mt-1 px-4 py-2.5 border border-stone-200 rounded-xl text-sm"
+            />
           </div>
+          {/* Fix 2: Phone input add kela */}
           <div>
             <label className="text-xs font-semibold text-slate-700">Mobile Number</label>
-            <input type="tel" required placeholder="9822012345" className="w-full mt-1 px-4 py-2.5 border border-stone-200 rounded-xl text-sm" />
+            <input
+              value={formData.phone}
+              onChange={handleChange}
+              name="phone"
+              type="tel"
+              required
+              placeholder="9822012345"
+              className="w-full mt-1 px-4 py-2.5 border border-stone-200 rounded-xl text-sm"
+            />
           </div>
           <div>
             <label className="text-xs font-semibold text-slate-700">Password</label>
-            <input type="password" required placeholder="••••••••" className="w-full mt-1 px-4 py-2.5 border border-stone-200 rounded-xl text-sm" />
+            <input
+              value={formData.password}
+              onChange={handleChange}
+              name="password"
+              type="password"
+              required
+              placeholder="••••••••"
+              className="w-full mt-1 px-4 py-2.5 border border-stone-200 rounded-xl text-sm"
+            />
           </div>
-          <button type="submit" className="w-full bg-emerald-900 hover:bg-emerald-800 text-white font-semibold py-3 rounded-xl text-sm">
+          <button
+            type="submit"
+            className="w-full bg-emerald-900 hover:bg-emerald-800 text-white font-semibold py-3 rounded-xl text-sm"
+          >
             Register & Continue
           </button>
         </form>
