@@ -5,8 +5,8 @@ import AuthUser from "../helper/AuthUser";
 import toast from "react-hot-toast";
 
 export default function AdminLogin() {
-  const [email, setEmail] = useState("admin@propnest.in");
-  const [password, setPassword] = useState("admin123");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const { http } = AuthUser();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -67,7 +67,8 @@ export default function AdminLogin() {
             <input
               type="email"
               required
-              placeholder="Enter email"
+              autoComplete="off"
+              placeholder="Enter admin email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className="w-full mt-1 px-4 py-2.5 border border-stone-200 rounded-xl text-sm"
@@ -78,6 +79,7 @@ export default function AdminLogin() {
             <input
               type="password"
               required
+              autoComplete="new-password"
               placeholder="Enter password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
