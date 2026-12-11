@@ -32,9 +32,7 @@ export default function AdminSidebar() {
     }`;
 
   const handleLogout = () => {
-    localStorage.removeItem("token");
     localStorage.removeItem("adminToken");
-    localStorage.removeItem("user");
     localStorage.removeItem("adminUser");
     setMobileOpen(false);
     navigate("/admin/login");
