@@ -105,11 +105,11 @@ export default function PropertyDetail() {
         {/* Left Details */}
         <div className="lg:col-span-8 space-y-6">
           <div className="rounded-3xl overflow-hidden bg-stone-100 border border-stone-200 h-[400px]">
-            <img
-              src={activeImage || "https://via.placeholder.com/800x400?text=PropNest"}
-              alt={singleProperty.title}
-              className="w-full h-full object-cover"
-            />
+            src={
+              img?.url?.startsWith("http")
+                ? img.url
+                : `${IMG_URL}/${img.url}`
+            }
           </div>
 
           {singleProperty.images?.length > 1 && (

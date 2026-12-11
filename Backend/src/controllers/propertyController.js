@@ -8,8 +8,10 @@ async function createProperty(req, res) {
     } = req.body;
 
     try {
-        // Fix 1: req.files madhun simple array banavla
-        const images = req.files ? req.files.map((file) => ({ url: file.filename })) : [];
+        // Cloudinary URL (file.path) save hoil
+        const images = req.files
+            ? req.files.map((file) => ({ url: file.path || file.filename }))
+            : [];
 
         const property = await PropertyModel.create({
             title, description, listingType, category, price, bhk,
@@ -30,7 +32,6 @@ async function createProperty(req, res) {
 async function getAllProperty(req, res) {
     try {
         const property = await PropertyModel.find();
-        // Fix 2: property response madhe pathavli
         res.status(200).json({
             message: "properties fetched successfully!",
             property
@@ -49,7 +50,6 @@ async function updatePropertyStatus(req, res) {
             return res.status(400).json({ message: "Invalid status" });
         }
 
-        // Fix 3: req.params.statusId vaparla ani response madhe property pathavli
         const property = await PropertyModel.findById(req.params.statusId);
         if (!property) {
             return res.status(404).json({ message: "property not found" });
@@ -108,9 +108,9 @@ async function updateProperty(req, res) {
             return res.status(404).json({ message: "Property not found" });
         }
 
-        // Fix 4: req.files check karun save kela
+        // Navin photos upload kele tar Cloudinary URLs save kar
         if (req.files && req.files.length > 0) {
-            updatedProperty.images = req.files.map((file) => ({ url: file.filename }));
+            updatedProperty.images = req.files.map((file) => ({ url: file.path || file.filename }));
             await updatedProperty.save();
         }
 

@@ -12,7 +12,7 @@ app.use(cors());
 app.use(express.json());
 app.use("/images", express.static(path.join(__dirname, "media")))
 
-
+app.use("/media", express.static("media"));
 const authRoutes = require("./src/routes/authRoutes");
 const propertyRoutes = require("./src/routes/propertyRoutes");
 const enquiryRoutes = require("./src/routes/enquiryRoutes");

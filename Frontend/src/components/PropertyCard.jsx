@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { MapPin, BedDouble, Maximize2, Heart, Scale, ArrowUpRight } from "lucide-react";
-import { IMG_URL } from "../helper/url_helper";
+import { getImageUrl, IMG_URL } from "../helper/url_helper";
 
 export default function PropertyCard({
   property,
@@ -16,11 +16,7 @@ export default function PropertyCard({
       {/* Image Box */}
       <div className="relative h-56 overflow-hidden bg-stone-100">
         <img
-          src={
-            property.images?.[0]?.url
-              ? `${IMG_URL}/${property.images[0].url}`
-              : "https://via.placeholder.com/400x300?text=PropNest"
-          }
+          src={getImageUrl(property.images?.[0])}
           alt={property.title}
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
         />
@@ -43,11 +39,10 @@ export default function PropertyCard({
             <button
               onClick={() => onToggleSave(property._id)}
               title="Save Property"
-              className={`w-9 h-9 rounded-full flex items-center justify-center backdrop-blur transition ${
-                isSaved
-                  ? "bg-red-500 text-white"
-                  : "bg-white/90 text-slate-700 hover:bg-white"
-              }`}
+              className={`w-9 h-9 rounded-full flex items-center justify-center backdrop-blur transition ${isSaved
+                ? "bg-red-500 text-white"
+                : "bg-white/90 text-slate-700 hover:bg-white"
+                }`}
             >
               <Heart className={`w-4 h-4 ${isSaved ? "fill-current" : ""}`} />
             </button>
@@ -56,11 +51,10 @@ export default function PropertyCard({
             <button
               onClick={() => onToggleCompare(property._id)}
               title="Compare Property"
-              className={`w-9 h-9 rounded-full flex items-center justify-center backdrop-blur transition ${
-                isCompared
-                  ? "bg-amber-600 text-white"
-                  : "bg-white/90 text-slate-700 hover:bg-white"
-              }`}
+              className={`w-9 h-9 rounded-full flex items-center justify-center backdrop-blur transition ${isCompared
+                ? "bg-amber-600 text-white"
+                : "bg-white/90 text-slate-700 hover:bg-white"
+                }`}
             >
               <Scale className="w-4 h-4" />
             </button>

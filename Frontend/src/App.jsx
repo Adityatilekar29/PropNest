@@ -21,13 +21,14 @@ import Dashboard from "./admin/Dashboard";
 import ManageProperties from "./admin/ManageProperties";
 import PropertyForm from "./admin/PropertyForm";
 import ManageLeads from "./admin/ManageLeads";
-import AdminContact from './admin/AdminContact'
-// Admin route protection (bina admin token redirect to /admin/login)
-function AdminRoute({ children }) {
-  const token = localStorage.getItem("token");
-  const user = JSON.parse(localStorage.getItem("user") || "null");
+import AdminContact from "./admin/AdminContact";
 
-  if (!token || user?.role !== "admin") {
+// Admin route protection (bina adminToken redirect to /admin/login)
+function AdminRoute({ children }) {
+  const adminToken = localStorage.getItem("adminToken");
+  const adminUser = JSON.parse(localStorage.getItem("adminUser") || "null");
+
+  if (!adminToken || adminUser?.role !== "admin") {
     return <Navigate to="/admin/login" replace />;
   }
   return children;
@@ -95,6 +96,7 @@ export default function App() {
 
           {/* Admin Routes */}
           <Route path="/admin/login" element={<AdminLogin />} />
+          <Route path="/admin" element={<Navigate to="/admin/dashboard" replace />} />
           <Route
             path="/admin/dashboard"
             element={
@@ -139,7 +141,7 @@ export default function App() {
             path="/admin/contact"
             element={
               <AdminRoute>
-                <AdminContact/>
+                <AdminContact />
               </AdminRoute>
             }
           />
