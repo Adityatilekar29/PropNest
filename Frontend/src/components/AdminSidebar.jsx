@@ -43,7 +43,8 @@ export default function AdminSidebar() {
   return (
     <>
       {/* Mobile Top Bar (fakta mobile/tablet var disel) */}
-      <div className="md:hidden fixed top-0 left-0 right-0 z-40 bg-emerald-950 text-white px-4 py-3 flex items-center justify-between border-b border-emerald-900 shadow-md">
+      {/* Mobile Top Bar (sticky thevlyane khalcha content apaoap khali sarakto) */}
+      <div className="md:hidden sticky top-0 left-0 right-0 z-40 w-full bg-emerald-950 text-white px-4 py-3 flex items-center justify-between border-b border-emerald-900 shadow-md">
         <div>
           <span className="text-lg font-bold tracking-tight">
             Prop<span className="text-amber-400">Nest</span>
