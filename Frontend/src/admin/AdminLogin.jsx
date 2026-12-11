@@ -28,7 +28,7 @@ export default function AdminLogin() {
 
       // Save under both keys so AuthUser() and admin routes always find the token
       localStorage.setItem("adminToken", res.data.token);
-      localStorage.setItem("adminUser", JSON.stringify(res.data.user)););
+      localStorage.setItem("adminUser", JSON.stringify(res.data.user));
 
       toast.success("Welcome Admin!");
       navigate("/admin/dashboard");
