@@ -14,25 +14,34 @@ export default function AdminLogin() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setLoading(true);
+    setError("");
 
     try {
-      const res = await http.post("auth/login", { email, password });
+      const res = await http.post("/auth/login", { email, password });
 
-      if (res.data.user.role !== "admin") {
+      if (res.data?.user?.role !== "admin") {
         toast.error("Access denied! Only admin can login here.");
         setLoading(false);
         return;
       }
-      console.log(res.data);
+
+      // Save under both keys so AuthUser() and admin routes always find the token
+      localStorage.setItem("token", res.data.token);
       localStorage.setItem("adminToken", res.data.token);
+      localStorage.setItem("user", JSON.stringify(res.data.user));
       localStorage.setItem("adminUser", JSON.stringify(res.data.user));
 
+      toast.success("Welcome Admin!");
       navigate("/admin/dashboard");
-    } catch (error) {
-      console.log(error);
-      toast.error("Invalid admin credentials")
+    } catch (err) {
+      console.log(err);
+      const msg = err.response?.data?.message || "Invalid admin credentials";
+      setError(msg);
+      toast.error(msg);
+    } finally {
+      setLoading(false);
     }
-
   };
 
   return (
@@ -59,7 +68,7 @@ export default function AdminLogin() {
               type="email"
               required
               placeholder="Enter email"
-              // value={email ? "" : "Enter email"}
+              value={email}
               onChange={(e) => setEmail(e.target.value)}
               className="w-full mt-1 px-4 py-2.5 border border-stone-200 rounded-xl text-sm"
             />
@@ -69,17 +78,18 @@ export default function AdminLogin() {
             <input
               type="password"
               required
-              placeholder="password"
-              // value={password?"":"Enter password"}
+              placeholder="Enter password"
+              value={password}
               onChange={(e) => setPassword(e.target.value)}
               className="w-full mt-1 px-4 py-2.5 border border-stone-200 rounded-xl text-sm"
             />
           </div>
           <button
             type="submit"
-            className="w-full bg-emerald-900 hover:bg-emerald-800 text-white font-semibold py-3 rounded-xl text-sm"
+            disabled={loading}
+            className="w-full bg-emerald-900 hover:bg-emerald-800 disabled:opacity-60 text-white font-semibold py-3 rounded-xl text-sm"
           >
-            Enter Admin Dashboard
+            {loading ? "Logging in..." : "Enter Admin Dashboard"}
           </button>
         </form>
       </div>

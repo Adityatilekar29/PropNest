@@ -13,13 +13,11 @@ export default function PropertyDetail() {
   const navigate = useNavigate();
   const { http } = AuthUser();
 
-  // Fix 3: Single object aslyamule initial state null
   const [singleProperty, setSingleProperty] = useState(null);
   const [activeImage, setActiveImage] = useState("");
   const [modalType, setModalType] = useState(null);
   const [submitted, setSubmitted] = useState(false);
 
-  // Enquiry / Site Visit form state
   const [formData, setFormData] = useState({
     phone: "",
     visitDate: "",
@@ -27,15 +25,19 @@ export default function PropertyDetail() {
     message: "",
   });
 
+  const getFullImageUrl = (url) => {
+    if (!url) return "";
+    return url.startsWith("http") ? url : `${IMG_URL}/${url}`;
+  };
+
   const fetchProperty = async () => {
     try {
-      // Fix 1 & 2: id sobat API call (tuzya route nusar /properties/get/property/${id} kiva /properties/get/${id})
       const res = await http.get(`/properties/get/${id}`);
       const prop = res.data.property;
       setSingleProperty(prop);
 
       if (prop?.images?.length > 0) {
-        setActiveImage(`${IMG_URL}/${prop.images[0].url}`);
+        setActiveImage(getFullImageUrl(prop.images[0].url));
       }
     } catch (error) {
       console.log(error);
@@ -47,7 +49,6 @@ export default function PropertyDetail() {
     if (id) fetchProperty();
   }, [id]);
 
-  // Fix 4: Site Visit / Enquiry Backend Submit
   const handleSubmit = async (e) => {
     e.preventDefault();
     const token = localStorage.getItem("token");
@@ -71,7 +72,6 @@ export default function PropertyDetail() {
     }
   };
 
-  // Save to Wishlist API
   const handleSaveProperty = async () => {
     const token = localStorage.getItem("token");
     if (!token) {
@@ -105,17 +105,23 @@ export default function PropertyDetail() {
         {/* Left Details */}
         <div className="lg:col-span-8 space-y-6">
           <div className="rounded-3xl overflow-hidden bg-stone-100 border border-stone-200 h-[400px]">
-            src={
-              img?.url?.startsWith("http")
-                ? img.url
-                : `${IMG_URL}/${img.url}`
-            }
+            {activeImage ? (
+              <img
+                src={activeImage}
+                alt={singleProperty.title}
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <div className="w-full h-full flex items-center justify-center text-slate-400 text-sm">
+                No Image Available
+              </div>
+            )}
           </div>
 
           {singleProperty.images?.length > 1 && (
             <div className="flex gap-3">
               {singleProperty.images.map((img, index) => {
-                const fullUrl = `${IMG_URL}/${img.url}`;
+                const fullUrl = getFullImageUrl(img.url);
                 return (
                   <button
                     key={index}
