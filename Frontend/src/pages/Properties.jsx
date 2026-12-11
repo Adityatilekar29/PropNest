@@ -1,19 +1,36 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Search, SlidersHorizontal, RotateCcw } from "lucide-react";
-import { initialProperties } from "../data/mockData";
 import PropertyCard from "../components/PropertyCard";
+import AuthUser from "../helper/AuthUser";
 
-export default function Properties() {
+export default function Properties({ compareIds = [], onToggleCompare }) {
   const [searchParams] = useSearchParams();
+  const [properties, setProperties] = useState([]);
   const [search, setSearch] = useState("");
   const [city, setCity] = useState(searchParams.get("city") || "");
   const [listingType, setListingType] = useState(searchParams.get("type") || "");
   const [category, setCategory] = useState("");
+  const { http } = AuthUser();
 
-  // Simple 5-line filter logic
-  const filteredProperties = initialProperties.filter((item) => {
-    const matchSearch = item.title.toLowerCase().includes(search.toLowerCase()) || item.locality.toLowerCase().includes(search.toLowerCase());
+  const fetchProperties = async () => {
+    try {
+      const res = await http.get("/properties/get");
+      setProperties(res.data.property || []);
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
+  useEffect(() => {
+    fetchProperties();
+  }, []);
+
+  // Tuzach 5-line filter logic (fakta real properties state var)
+  const filteredProperties = properties.filter((item) => {
+    const matchSearch =
+      item.title?.toLowerCase().includes(search.toLowerCase()) ||
+      item.locality?.toLowerCase().includes(search.toLowerCase());
     const matchCity = city ? item.city === city : true;
     const matchType = listingType ? item.listingType === listingType : true;
     const matchCat = category ? item.category === category : true;
@@ -26,6 +43,10 @@ export default function Properties() {
     setListingType("");
     setCategory("");
   };
+  useEffect(() => {
+    setCity(searchParams.get("city") || "");
+    setListingType(searchParams.get("type") || "");
+  }, [searchParams]);
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10">
@@ -94,6 +115,7 @@ export default function Properties() {
             <option value="house">Villa / Bungalow</option>
             <option value="plot">NA Plot</option>
             <option value="shop">Commercial Shop</option>
+            <option value="office">Office Space</option>
           </select>
         </div>
       </div>
@@ -109,7 +131,12 @@ export default function Properties() {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
           {filteredProperties.map((item) => (
-            <PropertyCard key={item.id} property={item} />
+            <PropertyCard
+              key={item._id}
+              property={item}
+              isCompared={compareIds.includes(item._id)}
+              onToggleCompare={onToggleCompare}
+            />
           ))}
         </div>
       )}

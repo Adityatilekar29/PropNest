@@ -1,19 +1,26 @@
 import { Link } from "react-router-dom";
 import { MapPin, BedDouble, Maximize2, Heart, Scale, ArrowUpRight } from "lucide-react";
+import { IMG_URL } from "../helper/url_helper";
 
 export default function PropertyCard({
   property,
   isSaved,
   onToggleSave,
   isCompared,
-  onToggleCompare
+  onToggleCompare,
 }) {
+  if (!property) return null;
+
   return (
     <div className="group bg-white rounded-2xl border border-stone-200/80 overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col">
       {/* Image Box */}
       <div className="relative h-56 overflow-hidden bg-stone-100">
         <img
-          src={property.image}
+          src={
+            property.images?.[0]?.url
+              ? `${IMG_URL}/${property.images[0].url}`
+              : "https://via.placeholder.com/400x300?text=PropNest"
+          }
           alt={property.title}
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
         />
@@ -32,33 +39,39 @@ export default function PropertyCard({
 
         {/* Top Right Save & Compare Buttons */}
         <div className="absolute top-3 right-3 flex flex-col gap-2">
-          <button
-            onClick={() => onToggleSave(property.id)}
-            title="Save Property"
-            className={`w-9 h-9 rounded-full flex items-center justify-center backdrop-blur transition ${
-              isSaved
-                ? "bg-red-500 text-white"
-                : "bg-white/90 text-slate-700 hover:bg-white"
-            }`}
-          >
-            <Heart className={`w-4 h-4 ${isSaved ? "fill-current" : ""}`} />
-          </button>
-          <button
-            onClick={() => onToggleCompare(property.id)}
-            title="Compare Property"
-            className={`w-9 h-9 rounded-full flex items-center justify-center backdrop-blur transition ${
-              isCompared
-                ? "bg-amber-600 text-white"
-                : "bg-white/90 text-slate-700 hover:bg-white"
-            }`}
-          >
-            <Scale className="w-4 h-4" />
-          </button>
+          {onToggleSave && (
+            <button
+              onClick={() => onToggleSave(property._id)}
+              title="Save Property"
+              className={`w-9 h-9 rounded-full flex items-center justify-center backdrop-blur transition ${
+                isSaved
+                  ? "bg-red-500 text-white"
+                  : "bg-white/90 text-slate-700 hover:bg-white"
+              }`}
+            >
+              <Heart className={`w-4 h-4 ${isSaved ? "fill-current" : ""}`} />
+            </button>
+          )}
+          {onToggleCompare && (
+            <button
+              onClick={() => onToggleCompare(property._id)}
+              title="Compare Property"
+              className={`w-9 h-9 rounded-full flex items-center justify-center backdrop-blur transition ${
+                isCompared
+                  ? "bg-amber-600 text-white"
+                  : "bg-white/90 text-slate-700 hover:bg-white"
+              }`}
+            >
+              <Scale className="w-4 h-4" />
+            </button>
+          )}
         </div>
 
         {/* Bottom Price Tag */}
         <div className="absolute bottom-3 left-3 bg-white/95 backdrop-blur px-3.5 py-1.5 rounded-xl shadow">
-          <p className="text-base font-bold text-emerald-950">{property.priceLabel}</p>
+          <p className="text-base font-bold text-emerald-950">
+            ₹{Number(property.price || 0).toLocaleString("en-IN")}
+          </p>
         </div>
       </div>
 
@@ -67,9 +80,11 @@ export default function PropertyCard({
         <div>
           <div className="flex items-center gap-1 text-xs text-amber-700 font-medium mb-1">
             <MapPin className="w-3.5 h-3.5" />
-            <span>{property.locality}, {property.city}</span>
+            <span>
+              {property.locality}, {property.city}
+            </span>
           </div>
-          <Link to={`/properties/${property.id}`}>
+          <Link to={`/properties/${property._id}`}>
             <h3 className="text-lg font-bold text-slate-900 group-hover:text-emerald-800 transition line-clamp-1">
               {property.title}
             </h3>
@@ -94,7 +109,7 @@ export default function PropertyCard({
           </div>
 
           <Link
-            to={`/properties/${property.id}`}
+            to={`/properties/${property._id}`}
             className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-900 hover:text-amber-700 transition"
           >
             Details <ArrowUpRight className="w-4 h-4" />

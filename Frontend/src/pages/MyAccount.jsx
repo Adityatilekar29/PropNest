@@ -5,10 +5,11 @@ import PropertyCard from "../components/PropertyCard";
 import AuthUser from "../helper/AuthUser";
 import toast from "react-hot-toast";
 
-export default function MyAccount({ compareIds, onToggleCompare }) {
+export default function MyAccount({ compareIds = [], onToggleCompare }) {
   const [tab, setTab] = useState("saved");
   const [buyer, setBuyer] = useState(null);
   const [bookings, setBookings] = useState([]);
+  const [savedProperties, setSavedProperties] = useState([]);
   const { http } = AuthUser();
   const navigate = useNavigate();
 
@@ -16,18 +17,18 @@ export default function MyAccount({ compareIds, onToggleCompare }) {
     const token = localStorage.getItem("token");
     const localUser = JSON.parse(localStorage.getItem("user") || "null");
 
-    // Condition: Fakt logged-in 'buyer' laach allow kar
-    if (!token || localUser?.role !== "buyer") {
+    // Fakt token check kar (role undefined asla tari chalel, fakta admin nasava)
+    if (!token || localUser?.role === "admin") {
       toast.error("Please login as a buyer first");
       navigate("/login");
       return;
     }
 
     try {
-      // /users/all chya jagi /auth/me vapar (fakt logged-in buyer cha data yeto)
-      const [meRes, enqRes] = await Promise.allSettled([
+      const [meRes, enqRes, savedRes] = await Promise.allSettled([
         http.get("/auth/me"),
         http.get("/enquiries/my"),
+        http.get("/saved"),
       ]);
 
       if (meRes.status === "fulfilled") {
@@ -36,8 +37,34 @@ export default function MyAccount({ compareIds, onToggleCompare }) {
       if (enqRes.status === "fulfilled") {
         setBookings(enqRes.value.data.enquiries || []);
       }
+      if (savedRes.status === "fulfilled") {
+        console.log("Saved API Response:", savedRes.value.data); // Console madhe exact key disnyasathi
+        const resData = savedRes.value.data;
+
+        const raw = Array.isArray(resData)
+          ? resData
+          : Object.values(resData).find((val) => Array.isArray(val)) || [];
+
+        const cleanProps = raw
+          .map((item) => item.property || item.propertyId || item)
+          .filter((p) => p && typeof p === "object" && p._id);
+
+        setSavedProperties(cleanProps);
+      }
     } catch (error) {
       console.log(error);
+    }
+  };
+
+  // Saved tab madhun heart icon dabun unsave karnyasathi
+  const handleToggleSave = async (propertyId) => {
+    try {
+      const res = await http.post(`/saved/${propertyId}`);
+      toast.success(res.data.message || "Removed from wishlist");
+      setSavedProperties((prev) => prev.filter((p) => p._id !== propertyId));
+    } catch (error) {
+      console.log(error);
+      toast.error("Could not update wishlist");
     }
   };
 
@@ -48,8 +75,6 @@ export default function MyAccount({ compareIds, onToggleCompare }) {
   if (!buyer) {
     return <div className="p-10 text-center text-sm text-slate-500">Loading your account...</div>;
   }
-
-  const savedProperties = buyer.savedProperties || [];
 
   return (
     <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10">
@@ -97,7 +122,8 @@ export default function MyAccount({ compareIds, onToggleCompare }) {
                 key={p._id}
                 property={p}
                 isSaved={true}
-                compareIds={compareIds}
+                onToggleSave={handleToggleSave}
+                isCompared={compareIds.includes(p._id)}
                 onToggleCompare={onToggleCompare}
               />
             ))

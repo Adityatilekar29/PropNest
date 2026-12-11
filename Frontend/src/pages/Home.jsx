@@ -1,15 +1,32 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Search, ShieldCheck, KeyRound, BadgeIndianRupee, ArrowRight, Sparkles } from "lucide-react";
-import { initialProperties } from "../data/mockData";
 import PropertyCard from "../components/PropertyCard";
+import AuthUser from "../helper/AuthUser";
 
-export default function Home() {
+export default function Home({ compareIds = [], onToggleCompare }) {
   const navigate = useNavigate();
+  const [properties, setProperties] = useState([]);
   const [city, setCity] = useState("");
   const [listingType, setListingType] = useState("buy");
+  const { http } = AuthUser();
 
-  const featuredList = initialProperties.filter((p) => p.featured).slice(0, 3);
+  const fetchProperties = async () => {
+    try {
+      const res = await http.get("/properties/get");
+      setProperties(res.data.property || []);
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
+  useEffect(() => {
+    fetchProperties();
+  }, []);
+
+  // Featured tick kelelya properties (nasel tar latest 3 properties)
+  const featured = properties.filter((p) => p.featured);
+  const featuredList = (featured.length > 0 ? featured : properties).slice(0, 3);
 
   const handleHeroSearch = (e) => {
     e.preventDefault();
@@ -44,16 +61,18 @@ export default function Home() {
                 <button
                   type="button"
                   onClick={() => setListingType("buy")}
-                  className={`px-4 py-2 rounded-lg text-sm font-semibold transition ${listingType === "buy" ? "bg-emerald-900 text-white" : "text-slate-600"
-                    }`}
+                  className={`px-4 py-2 rounded-lg text-sm font-semibold transition ${
+                    listingType === "buy" ? "bg-emerald-900 text-white" : "text-slate-600"
+                  }`}
                 >
                   Buy
                 </button>
                 <button
                   type="button"
                   onClick={() => setListingType("rent")}
-                  className={`px-4 py-2 rounded-lg text-sm font-semibold transition ${listingType === "rent" ? "bg-emerald-900 text-white" : "text-slate-600"
-                    }`}
+                  className={`px-4 py-2 rounded-lg text-sm font-semibold transition ${
+                    listingType === "rent" ? "bg-emerald-900 text-white" : "text-slate-600"
+                  }`}
                 >
                   Rent
                 </button>
@@ -81,7 +100,7 @@ export default function Home() {
 
             <div className="pt-4 flex flex-wrap gap-8 border-t border-emerald-900/80">
               <div>
-                <p className="text-2xl font-bold text-white">250+</p>
+                <p className="text-2xl font-bold text-white">{properties.length}+</p>
                 <p className="text-xs text-stone-400">Verified Properties</p>
               </div>
               <div>
@@ -134,7 +153,12 @@ export default function Home() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
           {featuredList.map((item) => (
-            <PropertyCard key={item.id} property={item} />
+            <PropertyCard
+              key={item._id}
+              property={item}
+              isCompared={compareIds.includes(item._id)}
+              onToggleCompare={onToggleCompare}
+            />
           ))}
         </div>
       </section>

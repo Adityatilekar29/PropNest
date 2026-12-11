@@ -18,7 +18,9 @@ const propertyRoutes = require("./src/routes/propertyRoutes");
 const enquiryRoutes = require("./src/routes/enquiryRoutes");
 const savedRoutes = require("./src/routes/savedRoutes");
 const userRoutes = require("./src/routes/userRoutes");
+const contactRoutes = require("./src/routes/contactRoutes");
 
+app.use("/api/contact", contactRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/properties", propertyRoutes);
 app.use("/api/enquiries", enquiryRoutes);

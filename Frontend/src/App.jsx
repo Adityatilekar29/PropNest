@@ -21,7 +21,7 @@ import Dashboard from "./admin/Dashboard";
 import ManageProperties from "./admin/ManageProperties";
 import PropertyForm from "./admin/PropertyForm";
 import ManageLeads from "./admin/ManageLeads";
-
+import AdminContact from './admin/AdminContact'
 // Admin route protection (bina admin token redirect to /admin/login)
 function AdminRoute({ children }) {
   const token = localStorage.getItem("token");
@@ -132,6 +132,14 @@ export default function App() {
             element={
               <AdminRoute>
                 <ManageLeads />
+              </AdminRoute>
+            }
+          />
+          <Route
+            path="/admin/contact"
+            element={
+              <AdminRoute>
+                <AdminContact/>
               </AdminRoute>
             }
           />

@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
-import { LayoutDashboard, Building, PlusCircle, MessageSquare, LogOut, ExternalLink } from "lucide-react";
+import { LayoutDashboard, Building, PlusCircle, MessageSquare, LogOut, ExternalLink, Contact, Contact2 } from "lucide-react";
 
 export default function AdminSidebar() {
   const location = useLocation();
@@ -33,6 +33,9 @@ export default function AdminSidebar() {
           </Link>
           <Link to="/admin/leads" className={linkClass("/admin/leads")}>
             <MessageSquare className="w-4 h-4" /> Enquiries & Visits
+          </Link>
+          <Link to="/admin/contact" className={linkClass("/admin/contact")}>
+            <Contact2 className="w-4 h-4" /> Contact
           </Link>
         </nav>
       </div>
