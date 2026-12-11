@@ -65,7 +65,7 @@ const AdminContact = () => {
   });
 
   return (
-    <div className="min-h-screen bg-stone-50 flex">
+    <div className="flex flex-col md:flex-row min-h-screen bg-stone-50">
       <AdminSidebar />
 
       <div className="flex-1 p-6 sm:p-8 overflow-x-auto">

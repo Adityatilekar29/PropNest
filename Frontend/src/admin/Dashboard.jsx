@@ -45,7 +45,7 @@ export default function Dashboard() {
   const newLeadsCount = enquiries.filter((e) => e.status === "new").length;
 
   return (
-    <div className="flex min-h-screen bg-stone-100">
+    <div className="flex flex-col md:flex-row min-h-screen bg-stone-50">
       <AdminSidebar />
 
       <div className="flex-1 p-8">
